@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AlohaMini · VR Teleoperation</title>
+  <link rel="stylesheet" href="/static/styles.css?v=20261105-recording4">
+  <script src="/static/vendor/aframe-1.7.1.min.js"></script>
+  <script src="/static/app.js?v=20261105-recording4" defer></script>
+</head>
+<body>
+<div id="limit-warning" class="limit-warning" role="alert" hidden></div>
+<main>
+  <header class="page-header">
+    <div><p class="eyebrow">ALOHA MINI / QUEST 3</p><h1>双臂遥操作<span>让动作，随手而动。</span></h1></div>
+    <button id="settings" class="secondary">操作设置</button>
+  </header>
+  <div class="workspace">
+    <section class="camera-card" aria-label="机器人相机">
+      <div class="card-heading"><h2>机器人视野</h2><span id="camera-state">等待相机配置</span></div>
+      <p id="camera-empty">等待网关相机配置</p>
+      <div class="camera-grid">
+        <article id="forward-tile" class="camera-tile head-camera" hidden>
+          <div class="camera-heading"><strong>头部</strong><span id="forward-state">等待画面</span></div>
+          <div class="camera-view"><img id="forward-view" alt="头部相机实时画面" hidden></div>
+        </article>
+        <article id="wrist_left-tile" class="camera-tile" hidden>
+          <div class="camera-heading"><strong>左腕</strong><span id="wrist_left-state">等待画面</span></div>
+          <div class="camera-view"><img id="wrist_left-view" alt="左腕相机实时画面" hidden></div>
+        </article>
+        <article id="wrist_right-tile" class="camera-tile" hidden>
+          <div class="camera-heading"><strong>右腕</strong><span id="wrist_right-state">等待画面</span></div>
+          <div class="camera-view"><img id="wrist_right-view" alt="右腕相机实时画面" hidden></div>
+        </article>
+      </div>
+      <div class="camera-footer"><span>LIVE CAMERAS</span><span>桌面与头显同步</span></div>
+    </section>
+    <section class="status-card">
+      <div class="card-heading"><h2>连接与跟随</h2><span id="vr-state">VR 未进入</span></div>
+      <p id="status" role="status">正在连接网关…</p>
+      <div class="arm-grid">
+        <article><span class="arm-label">L / 左臂</span><strong id="left-state">等待状态</strong><p id="left-detail">连接未知 · 力矩未知</p></article>
+        <article><span class="arm-label">R / 右臂</span><strong id="right-state">等待状态</strong><p id="right-detail">连接未知 · 力矩未知</p></article>
+      </div>
+      <div class="health-row"><span id="mapping-state">标定待检查</span><span id="feedback-state">反馈待检查</span></div>
+      <p id="recording-state" class="recording-state">PC 录制端未连接</p>
+      <button id="vr" class="primary wide">进入 VR</button>
+      <div class="button-row"><button id="clutch">暂停跟随</button><button id="align">重新对齐 / Y</button><button id="reanchor">重建锚点</button></div>
+      <div class="emergency-row"><button id="estop" class="danger">急停</button><button id="reset-estop" class="outline">解除急停</button></div>
+    </section>
+  </div>
+  <section class="instructions card">
+    <div><p class="eyebrow">CONTROLLER GUIDE</p><h2>握住跟随，松开保持</h2><p class="muted">左右手独立控制。每次握持都以当前手柄和机械臂位置为起点。</p></div>
+    <div class="instruction-grid">
+      <article><kbd>Grip</kbd><h3>机械臂跟随</h3><p>按住侧握键，平移或转动手柄；松开后保持该侧机械臂。</p></article>
+      <article><kbd>Trigger</kbd><h3>按住打开，松开闭合</h3><p>夹爪默认闭合，食指扳机按得越深打开越大。无需同时按住 Grip。</p></article>
+      <article><kbd>自动对齐 · Y</kbd><h3>朝向对齐</h3><p>开始握持时自动对齐头部朝向；中途加入的手沿用同一方向。双手松开后重新对齐，Y 可手动重置。</p></article>
+      <article><kbd>摇杆 · A / B</kbd><h3>底盘与升降</h3><p>左摇杆前后与横移，右摇杆转向；A 下降，B 上升。机械臂跟随时互锁。</p></article>
+      <article><kbd>左摇杆按下</kbd><h3>数据集录制</h3><p>PC 录制端在线后，按一下开始，按第二下停止并保存当前 episode。面板显示 PC 路径和已保存帧数。</p></article>
+    </div>
+  </section>
+  <section class="manual card">
+    <div><p class="eyebrow">DESKTOP CONTROLS</p><h2>底盘与升降</h2><p class="muted">W / S 前后 · A / D 转向</p></div>
+    <div id="joystick" class="joystick" aria-label="底盘摇杆"><div class="stick"></div></div>
+    <label class="lift-control">升降高度 <output id="lift-value">250 mm</output><input id="lift" type="range" min="0" max="500" value="250" step="1"></label>
+    <div class="gripper-controls"><label>左夹爪闭合 <input id="left-gripper" type="range" min="0" max="1" value="0" step=".01"></label><label>右夹爪闭合 <input id="right-gripper" type="range" min="0" max="1" value="0" step=".01"></label></div>
+  </section>
+  <details class="activity card"><summary>操作记录与诊断</summary><pre id="input-log" aria-live="polite"></pre><p id="diagnostics" class="muted">等待网关状态</p></details>
+  <footer>AlohaMini VR · 界面设计参考 Telegrip <a href="/static/vendor/telegrip-LICENSE.txt">MIT</a></footer>
+</main>
+<dialog id="settings-dialog">
+  <form id="settings-form">
+    <div class="card-heading"><h2>操作设置</h2><button id="settings-close" type="button" class="secondary" aria-label="关闭设置">关闭</button></div>
+    <p class="muted">应用设置时先保持机械臂，再以当前姿态重新建立锚点。</p>
+    <label>手部位移倍率 <input id="position-scale" type="number" min="0.1" max="2" step="0.1" value="1.0" required></label>
+    <label>机械臂关节速度上限（°/s）<input id="joint-speed" type="number" min="5" max="90" step="5" value="90" required></label>
+    <label>VR 画面方向 <select id="video-rotation"><option value="0">正常</option><option value="180">旋转 180°</option></select></label>
+    <details><summary>高级信息</summary><p id="model-info">AlohaMini 2 Pro · 六轴机械臂 · Placo</p><p id="tcp-info">等待 TCP 信息</p><p>机械标定通过本机标定流程管理。</p></details>
+    <button type="submit" class="primary wide">应用并重建锚点</button>
+  </form>
+</dialog>
+<canvas id="forward-texture" width="1280" height="720" hidden></canvas>
+<canvas id="wrist_left-texture" width="640" height="480" hidden></canvas>
+<canvas id="wrist_right-texture" width="640" height="480" hidden></canvas>
+<canvas id="hud-texture" width="1024" height="180" hidden></canvas>
+<canvas id="limit-texture" width="1024" height="150" hidden></canvas>
+<!-- All dependencies and controller geometry are local; no CDN or remote fonts. -->
+<a-scene embedded teleop-input vr-mode-ui="enabled: false" loading-screen="enabled: false" renderer="colorManagement: true; antialias: true; foveationLevel: 0" webxr="referenceSpaceType: local-floor" background="color: #101827">
+  <a-entity camera look-controls="enabled: false" position="0 0 0">
+    <a-plane id="forward-plane" visible="false" position="0 0 -1.5" width="1.6" height="0.9" material="shader: flat; src: #forward-texture; side: double"></a-plane>
+    <a-plane id="wrist_left-plane" visible="false" position="0 0 -1.5" width="0.76" height="0.57" material="shader: flat; src: #wrist_left-texture; side: double"></a-plane>
+    <a-plane id="wrist_right-plane" visible="false" position="0 0 -1.5" width="0.76" height="0.57" material="shader: flat; src: #wrist_right-texture; side: double"></a-plane>
+    <a-plane id="hud-plane" position="0 -0.68 -1.5" width="1.6" height="0.28125" material="shader: flat; src: #hud-texture; transparent: true"></a-plane>
+    <a-plane id="limit-plane" visible="false" position="0 0.46 -1.49" width="1.55" height="0.227" material="shader: flat; src: #limit-texture; transparent: true"></a-plane>
+  </a-entity>
+  <a-entity id="left-model" visible="false">
+    <a-cylinder radius="0.023" height="0.10" rotation="-20 0 0" material="color: #dce6f2"></a-cylinder>
+    <a-sphere radius="0.032" position="0 0.045 -0.018" scale="1 0.45 1" material="color: #43556d"></a-sphere>
+    <a-box class="grip-indicator" position="0.021 0 0" width="0.006" height="0.04" depth="0.018" color="#73849e"></a-box>
+    <a-box class="trigger-indicator" position="0 0.025 -0.027" width="0.025" height="0.018" depth="0.01" color="#73849e"></a-box>
+  </a-entity>
+  <a-entity id="right-model" visible="false">
+    <a-cylinder radius="0.023" height="0.10" rotation="-20 0 0" material="color: #dce6f2"></a-cylinder>
+    <a-sphere radius="0.032" position="0 0.045 -0.018" scale="1 0.45 1" material="color: #43556d"></a-sphere>
+    <a-box class="grip-indicator" position="-0.021 0 0" width="0.006" height="0.04" depth="0.018" color="#73849e"></a-box>
+    <a-box class="trigger-indicator" position="0 0.025 -0.027" width="0.025" height="0.018" depth="0.01" color="#73849e"></a-box>
+  </a-entity>
+</a-scene>
+</body>
+</html>
