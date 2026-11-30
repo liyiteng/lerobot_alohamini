@@ -17,6 +17,7 @@ Start with setup, then follow the workflow for your hardware. Use the reference 
 2. Pick your robot workflow:
    - [AM-ARM200](docs/alohamini/am-arm200.md) — single-arm workflow on one PC: calibration, teleoperation, dataset recording, training, and evaluation.
    - [AlohaMini 1 / 2 / 2 Pro](docs/alohamini/alohamini.md) — dual-arm workflow with Pi + PC: calibration, teleoperation, dataset recording, training, and evaluation.
+   - [AlohaMini 2 Pro with Quest 3](docs/alohamini/vr_gateway.md) — VR teleoperation and recording guide in Chinese.
 
 ### References
 
