@@ -1188,12 +1188,12 @@ class AlohaMini(Robot):
         now = time.monotonic()
         if print_currents and (now - self._last_currents_log_t >= 1.0):
             left_arr = [int(float(value) * _CURRENT_MA_PER_RAW_UNIT) for value in left_curr_raw.values()]
-            logger.info("[Currents][left_bus] %s", left_arr)
+            print(f"[Currents][left_bus] {left_arr}")
             if right_curr_raw:
                 right_arr = [
                     int(float(value) * _CURRENT_MA_PER_RAW_UNIT) for value in right_curr_raw.values()
                 ]
-                logger.info("[Currents][right_bus] %s", right_arr)
+                print(f"[Currents][right_bus] {right_arr}")
             self._last_currents_log_t = now
 
         tripped = None
